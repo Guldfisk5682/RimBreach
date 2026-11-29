@@ -32,8 +32,19 @@ namespace RimSiege.Fortress
             foreach (FortressStock stack in stock)
             {
                 if (stack.def == null) continue;
-                FortressStorage.PlaceStack(map, stack.def, stack.stuff,
-                    Api.CellOnFloor(stack.ground, stack.floor, map), stack.count, budget);
+                IntVec3 cell = Api.CellOnFloor(stack.ground, stack.floor, map);
+                if (layout.Kind == FortressLayoutKind.SquareKeep && stack.floor == 1 &&
+                    layout.Tiers[1].Openings.Contains(cell) && layout.Facilities.DiningInterior(map).Contains(cell))
+                {
+                    // A dining stock position from an older plan can now be in the ladder shaft.
+                    cell = layout.Facilities.DiningInterior(map, reserveLadderAccess: true)
+                        .Where(candidate => candidate.Standable(map) &&
+                            candidate.GetItemCount(map) < candidate.GetMaxItemsAllowedInCell(map))
+                        .OrderBy(candidate => (candidate - cell).LengthHorizontalSquared)
+                        .FirstOrDefault(IntVec3.Invalid);
+                    if (!cell.IsValid) continue;
+                }
+                FortressStorage.PlaceStack(map, stack.def, stack.stuff, cell, stack.count, budget);
             }
         }
 

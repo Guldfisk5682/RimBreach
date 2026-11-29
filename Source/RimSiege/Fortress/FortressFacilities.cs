@@ -16,10 +16,14 @@ namespace RimSiege.Fortress
         internal bool IsEmpty => Rect.Width < 3 || Rect.Height < 3 || !Facing.IsValid;
         internal IntVec3 Landing => Rect.GetCenterCellOnEdge(Facing);
         internal IntVec3 Foot => Landing + Facing.FacingCell;
+        internal IntVec3 IndoorLadderFoot => Rect.ContractedBy(1).GetCenterCellOnEdge(Facing.Opposite);
+        internal Rot4 IndoorLadderFacing => Facing.Rotated(RotationDirection.Clockwise);
 
-        internal CellRect Interior(Map map, int level)
+        internal CellRect Interior(Map map, int level, bool reserveLadderAccess = false)
         {
             CellRect cells = Rect.ContractedBy(1);
+            if (reserveLadderAccess)
+                cells = cells.ClipInsideRect(cells.MovedBy(Facing.FacingCell));
             return CellRect.FromLimits(Api.CellOnFloor(cells.Min, level, map), Api.CellOnFloor(cells.Max, level, map));
         }
     }
@@ -38,8 +42,8 @@ namespace RimSiege.Fortress
         internal CellRect MedicalRect => !Infirmary.IsEmpty ? Infirmary.Rect : Supply.Rect;
         internal int MedicalFloor => !Infirmary.IsEmpty ? 0 : 1;
 
-        internal CellRect DiningInterior(Map map) =>
-            !Dining.IsEmpty ? Dining.Interior(map, 0) : Living.Interior(map, 1);
+        internal CellRect DiningInterior(Map map, bool reserveLadderAccess = false) =>
+            !Dining.IsEmpty ? Dining.Interior(map, 0) : Living.Interior(map, 1, reserveLadderAccess);
 
         internal IEnumerable<FortressLot> ExtraLots()
         {
@@ -274,15 +278,15 @@ namespace RimSiege.Fortress
         {
             FortressFacilityPlan plan = layout.Facilities;
             Faction faction = map.ParentFaction;
+            bool indoorLadders = !plan.SingleStoryCourtyard;
 
             BaseGen.globalSettings.map = map;
-            Push("RS_FortressBarracks", plan.Living.Interior(map, 0));
-            var dining = new ResolveParams { rect = plan.DiningInterior(map), faction = faction };
+            Push("RS_FortressBarracks", plan.Living.Interior(map, 0, indoorLadders));
+            var dining = new ResolveParams { rect = plan.DiningInterior(map, indoorLadders), faction = faction };
             dining.SetCustom(FortressSupplyBudget.ResolveParam, budget);
             BaseGen.symbolStack.Push("RS_FortressDining", dining);
-            CellRect medicalInterior = CellRect.FromLimits(
-                Api.CellOnFloor(plan.MedicalRect.ContractedBy(1).Min, plan.MedicalFloor, map),
-                Api.CellOnFloor(plan.MedicalRect.ContractedBy(1).Max, plan.MedicalFloor, map));
+            CellRect medicalInterior = plan.Infirmary.IsEmpty
+                ? plan.Supply.Interior(map, 1, indoorLadders) : plan.Infirmary.Interior(map, 0);
             Push(plan.Industrial ? "RS_FortressInfirmary" : "RS_FortressBarracks", medicalInterior);
             if (!plan.AuxBarracks.IsEmpty)
                 Push("RS_FortressBarracks", plan.AuxBarracks.Interior(map, 0));
@@ -290,7 +294,7 @@ namespace RimSiege.Fortress
 
             ThingDef medicine = ModsConfig.RoyaltyActive && faction.def == FactionDefOf.Empire
                 ? ThingDefOf.MedicineUltratech : plan.Industrial ? ThingDefOf.MedicineIndustrial : ThingDefOf.MedicineHerbal;
-            CellRect storage = plan.Supply.Interior(map, 0);
+            CellRect storage = plan.Supply.Interior(map, 0, indoorLadders);
             IntVec3 entry = plan.Supply.Landing - plan.Supply.Facing.FacingCell;
             var storageAccess = new HashSet<IntVec3>(storage.Where(cell =>
                 cell.x == storage.CenterCell.x || cell.z == storage.CenterCell.z)) { entry };

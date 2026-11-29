@@ -118,12 +118,16 @@ namespace RimSiege.Fortress
                 ThingDef ladderDef = layout.Kind == FortressLayoutKind.MechCircularBunker
                     ? DefDatabase<ThingDef>.GetNamed("RS_MechLift")
                     : Raids.SiegeDefOf.RS_AssaultLadder;
+                bool placeFromTop = LadderDefs.PlacementOf(ladderDef) == LadderPlacement.Top;
                 foreach (FortressLadder ladder in layout.Ladders)
                 {
                     map.roofGrid.SetRoof(ladder.Foot, null);
+                    RevealForPlacement(ladder.Foot, map, refog);
                     RevealForPlacement(ladder.Landing, map, refog);
-                    if (!CanPlace(ladderDef, ladder.Foot, ladder.Rotation, null, map, refog)) return false;
-                    Spawn(ladderDef, ladder.Foot, ladder.Rotation, null, map);
+                    IntVec3 anchor = placeFromTop ? ladder.Landing : ladder.Foot;
+                    Rot4 facing = placeFromTop ? ladder.Rotation.Opposite : ladder.Rotation;
+                    if (!CanPlace(ladderDef, anchor, facing, null, map, refog)) return false;
+                    Spawn(ladderDef, anchor, facing, null, map);
                 }
             }
             finally

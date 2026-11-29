@@ -661,8 +661,12 @@ namespace RimSiege.Fortress
             AddPerimeter(map, lot.Rect, 0, lot.Facing);
             AddInterior(map, lot.Rect, 0);
             AddDeck(map, lot.Rect, 1);
-            AddLadder(map, 0, lot.Foot, lot.Facing.Opposite);
-            if (!upperRoom) return;
+            if (!upperRoom)
+            {
+                AddLadder(map, 0, lot.Foot, lot.Facing.Opposite);
+                return;
+            }
+            AddLadder(map, 0, lot.IndoorLadderFoot, lot.IndoorLadderFacing);
             AddPerimeter(map, lot.Rect, 1, lot.Facing);
             AddInterior(map, lot.Rect, 1, sterile, roofed: true);
         }

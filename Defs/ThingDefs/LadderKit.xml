@@ -3,7 +3,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>RS_AssaultLadder</defName>
     <label>folding ladder kit</label>
-    <description>A portable folding ladder kit. Once installed, it can serve as a permanent part of a colony, though it is more often used on the battlefield as portable siege equipment.</description>
+    <description>A portable folding ladder kit for colonies and sieges. Build or install it at an upper-floor edge, facing an open shaft. One ladder can span several floors and stays in place until removed or destroyed.</description>
     <thingClass>ProjectZ.Building_SiegeLadder</thingClass>
     <graphicData>
       <texPath>ProjectZ/SiegeLadder</texPath>
@@ -42,7 +42,7 @@
       <li>BuildingsSpecial</li>
     </thingCategories>
     <placeWorkers>
-      <li>ProjectZ.PlaceWorker_LadderFromFoot</li>
+      <li>ProjectZ.PlaceWorker_EmergencyLadder</li>
     </placeWorkers>
   </ThingDef>
 

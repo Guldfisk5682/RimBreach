@@ -2,5 +2,5 @@
 <LanguageData>
   <RS_LadderKit.label>折叠梯具</RS_LadderKit.label>
   <RS_AssaultLadder.label>折叠梯具</RS_AssaultLadder.label>
-  <RS_AssaultLadder.description>可携带的折叠梯具，能永久存在的梯子，被用于持久化的殖民地建设。但更多的被投入到战场上作为便携的攻城器具。</RS_AssaultLadder.description>
+  <RS_AssaultLadder.description>便于携带的折叠梯具，可用于殖民地建设和攻城。建造或安装在上层楼板边缘，朝向贯通的开口。一架梯具可跨越多层，安装后会一直保留，直到被拆除或摧毁。</RS_AssaultLadder.description>
 </LanguageData>
